@@ -22,10 +22,6 @@
 #define _LIBCPP_ENABLE_ASSERTIONS_DEFAULT 0
 #define _LIBCPP_HAS_NO_C11_ALIGNED_ALLOC 1
 
-#if !defined(_LIBCPP_BUILDING_LIBRARY)
-#define _LIBCPP_BUILDING_LIBRARY
-#endif
-
 #if defined( __arm__) || defined(__ARM_64__)
 #undef __FLT16_MANT_DIG__
 #endif
