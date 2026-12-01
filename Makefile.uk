@@ -68,9 +68,11 @@ CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_BASE)/include
 CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/src
 CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/include
 
-CXXINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_BASE)/include
+# libc++ wrappers use include_next to reach the underlying libc headers.
+CXXINCLUDES-$(CONFIG_LIBCXX) := -I$(LIBCXX_BASE)/include \
+			       -I$(LIBCXX_SRC)/include \
+			       $(CXXINCLUDES-$(CONFIG_LIBCXX))
 CXXINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/src
-CXXINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/include
 
 # include/locale uses _GNU_SOURCE extensions from stdlib.h
 CXXFLAGS-$(CONFIG_LIBCXX) += -D_GNU_SOURCE
