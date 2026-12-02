@@ -6,6 +6,19 @@ menuconfig LIBCXX
     default n
 
 if LIBCXX
+
+config LIBCXX_RANDOM_GETENTROPY
+    bool "Use getentropy() for std::random_device"
+    depends on LIBMUSL && LIBMUSL_MISC && LIBMUSL_LINUX
+    depends on LIBUKRANDOM_GETRANDOM
+    default n
+    help
+      Use libc++'s getentropy() backend instead of opening /dev/urandom.
+      This allows std::random_device to work without a mounted random
+      device. Only the default token ("/dev/urandom") is supported.
+      Configure a valid source of entropy in ukrandom and rebuild the
+      image when changing this option.
+
 config CXX_THREADS
     bool "Enable CXX threads support"
     select LIBCXXABI_THREADS
