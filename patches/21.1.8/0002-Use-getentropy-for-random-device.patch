@@ -1,0 +1,40 @@
+diff --git a/include/__config b/include/__config
+--- a/include/__config
++++ b/include/__config
+@@ -331,7 +331,9 @@ _LIBCPP_HARDENING_MODE_DEBUG
+ //      Use rand_s(), for use on Windows.
+ //      When this option is used, the token passed to `std::random_device`'s
+ //      constructor *must* be "/dev/urandom" -- anything else is an error.
+-#  if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) ||                     \
++#  if defined(CONFIG_LIBCXX_RANDOM_GETENTROPY)
++#    define _LIBCPP_USING_GETENTROPY
++#  elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) ||                   \
+       defined(__DragonFly__)
+ #    define _LIBCPP_USING_ARC4_RANDOM
+ #  elif defined(__wasi__) || defined(__EMSCRIPTEN__)
+diff --git a/include/__random/random_device.h b/include/__random/random_device.h
+--- a/include/__random/random_device.h
++++ b/include/__random/random_device.h
+@@ -33,7 +33,8 @@ class _LIBCPP_EXPORTED_FROM_ABI random_device {
+   // Apple platforms used to use the `_LIBCPP_USING_DEV_RANDOM` code path, and now
+   // use `arc4random()` as of this comment. In order to avoid breaking the ABI, we
+   // retain the same layout as before.
+-#    if defined(__APPLE__)
++  // Unikraft also retains this layout when using getentropy().
++#    if defined(__APPLE__) || defined(CONFIG_LIBCXX_RANDOM_GETENTROPY)
+   int __padding_; // padding to fake the `__f_` field above
+ #    endif
+ 
+diff --git a/src/random.cpp b/src/random.cpp
+--- a/src/random.cpp
++++ b/src/random.cpp
+@@ -24,6 +24,9 @@
+ 
+ #if defined(_LIBCPP_USING_GETENTROPY)
+ #  include <sys/random.h>
++#  if defined(CONFIG_LIBCXX_RANDOM_GETENTROPY)
++#    include <unistd.h>
++#  endif
+ #elif defined(_LIBCPP_USING_DEV_RANDOM)
+ #  include <fcntl.h>
+ #  include <unistd.h>
