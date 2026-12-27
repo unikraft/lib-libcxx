@@ -7,6 +7,30 @@ menuconfig LIBCXX
 
 if LIBCXX
 
+choice
+	prompt "Version"
+	default LIBCXX_RELEASE1406
+	help
+		Select the version of the upstream libcxx
+		sources that will be downloaded.
+		Please note that you should run `make properclean`
+		whenever you change the version.
+		lib-libcxxabi, lib-libunwind and lib-compiler-rt follow
+		this version.
+
+config LIBCXX_RELEASE1406
+	bool "Release 14.0.6"
+	help
+		An official release from the LLVM project.
+
+config LIBCXX_RELEASE2118
+	bool "Release 21.1.8"
+	help
+		An official release from the LLVM project.
+		Needs GCC 15 or Clang 19.
+
+endchoice
+
 config LIBCXX_RANDOM_GETENTROPY
     bool "Use getentropy() for std::random_device"
     depends on LIBMUSL && LIBMUSL_MISC && LIBMUSL_LINUX
