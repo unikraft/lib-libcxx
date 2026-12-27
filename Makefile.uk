@@ -52,7 +52,7 @@ endif
 ################################################################################
 LIBCXX_VERSION=14.0.6
 LIBCXX_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-$(LIBCXX_VERSION)/libcxx-$(LIBCXX_VERSION).src.tar.xz
-LIBCXX_PATCHDIR=$(LIBCXX_BASE)/patches
+LIBCXX_PATCHDIR=$(LIBCXX_BASE)/patches/$(LIBCXX_VERSION)
 $(eval $(call fetch,libcxx,$(LIBCXX_URL)))
 $(eval $(call patch,libcxx,$(LIBCXX_PATCHDIR),libcxx-$(LIBCXX_VERSION).src))
 
@@ -64,12 +64,14 @@ LIBCXX_SRC = $(LIBCXX_ORIGIN)/libcxx-$(LIBCXX_VERSION).src
 ################################################################################
 # Library includes
 ################################################################################
+CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_BASE)/include/$(LIBCXX_VERSION)
 CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_BASE)/include
 CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/src
 CINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/include
 
 # libc++ wrappers use include_next to reach the underlying libc headers.
-CXXINCLUDES-$(CONFIG_LIBCXX) := -I$(LIBCXX_BASE)/include \
+CXXINCLUDES-$(CONFIG_LIBCXX) := -I$(LIBCXX_BASE)/include/$(LIBCXX_VERSION) \
+			       -I$(LIBCXX_BASE)/include \
 			       -I$(LIBCXX_SRC)/include \
 			       $(CXXINCLUDES-$(CONFIG_LIBCXX))
 CXXINCLUDES-$(CONFIG_LIBCXX) += -I$(LIBCXX_SRC)/src
